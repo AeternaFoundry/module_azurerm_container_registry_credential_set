@@ -10,6 +10,12 @@ Required:
         - username_secret_id (required)
     - identity (block):
         - type (required)
+Optional:
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -23,6 +29,21 @@ EOT
     identity = object({
       type = string
     })
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.container_registry_credential_sets : (
+        contains(["SystemAssigned"], v.identity.type)
+      )
+    ])
+    error_message = "must be one of: SystemAssigned"
+  }
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
