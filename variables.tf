@@ -39,11 +39,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.container_registry_credential_sets : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.container_registry_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_registry_credential_sets : (
         contains(["SystemAssigned"], v.identity.type)
       )
     ])
-    error_message = "must be one of: SystemAssigned"
+    error_message = "must be one of: \"SystemAssigned\""
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
